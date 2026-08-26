@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "5523761749"))
-CHANNEL_USERNAME = os.getenv("CHANNEL_USERNAME", "@VLLPrem")  # used for API calls
-CHANNEL_LINK = os.getenv("CHANNEL_LINK", "https://t.me/VLLPrem")  # used for the button
+CHANNEL_USERNAME = os.getenv("CHANNEL_USERNAME", "@ingrebyte")  # used for API calls
+CHANNEL_LINK = os.getenv("CHANNEL_LINK", "https://t.me/Ingrebyte")  # used for the button
 GAME_URL = os.getenv("GAME_URL", "https://example.com")  # placeholder until game is built
 
 # Render sets this automatically to your service's public URL, e.g. https://your-app.onrender.com
@@ -89,7 +89,7 @@ async def cmd_start(message: Message):
 
     if await is_subscribed(message.from_user.id):
         await message.answer(
-            "Xush kelibsiz! O'ynash uchun tugmani bosing 👇",
+            "INGREBYTEga Xush kelibsiz! Boshlash uchun tugmani bosing 👇",
             reply_markup=play_keyboard(),
         )
     else:
@@ -103,7 +103,7 @@ async def cmd_start(message: Message):
 async def cb_check_sub(callback: CallbackQuery):
     if await is_subscribed(callback.from_user.id):
         await callback.message.edit_text(
-            "Rahmat! Endi o'ynashingiz mumkin 👇",
+            "Rahmat! Endi Boshlashingiz mumkin 👇",
             reply_markup=play_keyboard(),
         )
         await callback.answer()
