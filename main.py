@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import time
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
@@ -67,17 +68,34 @@ def play_keyboard() -> InlineKeyboardMarkup:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+# Short-lived in-memory cache for subscription checks.
+# Avoids hitting the Telegram API on every /start and every "Tekshirish" tap
+# for the same user within the TTL window — cuts real, noticeable latency.
+_SUB_CACHE_TTL = 60  # seconds
+_sub_cache: dict[int, tuple[bool, float]] = {}
+
+
 async def is_subscribed(user_id: int) -> bool:
+    now = time.monotonic()
+    cached = _sub_cache.get(user_id)
+    if cached is not None:
+        result, cached_at = cached
+        if now - cached_at < _SUB_CACHE_TTL:
+            return result
+
     try:
         member = await bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=user_id)
-        return member.status in (
+        result = member.status in (
             ChatMemberStatus.MEMBER,
             ChatMemberStatus.ADMINISTRATOR,
             ChatMemberStatus.CREATOR,
         )
     except Exception as e:
         logger.warning(f"Could not check membership for {user_id}: {e}")
-        return False
+        result = False
+
+    _sub_cache[user_id] = (result, now)
+    return result
 
 
 # ---------------------------------------------------------------------------
